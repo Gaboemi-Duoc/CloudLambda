@@ -89,7 +89,13 @@ async function handleAction(action, data) {
                 [data.studentId]
             );
             return { statusCode: 200, body: JSON.stringify(available.rows) };
-
+        case 'ADMIN_UPDATE_COURSE_PRICE':
+            const updatedPrice = await pool.query(
+                'UPDATE courses SET price_cents = $1 WHERE id = $2 RETURNING *',
+                [data.price, data.courseId]
+            );
+            return { statusCode: 200, body: JSON.stringify(updatedPrice.rows[0]) };
+            
         default:
             throw new Error(`Unknown action: ${action}`);
     }
