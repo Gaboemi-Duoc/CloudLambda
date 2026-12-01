@@ -80,8 +80,16 @@ async function handleAction(action, data) {
 
         case 'STUDENT_GET_COURSES':
             const myCourses = await pool.query(`
-                SELECT e.id, e.course_id, c.name AS course_name, c.description, e.student_id, e.created_at
-                FROM enrollments e JOIN courses c ON e.course_id = c.id WHERE e.student_id = $1
+                SELECT 
+                    e.course_id AS id, 
+                    c.name, 
+                    c.description, 
+                    c.teacher_id, 
+                    c.price, 
+                    c.created_at
+                FROM enrollments e 
+                JOIN courses c ON e.course_id = c.id 
+                WHERE e.student_id = $1
             `, [data.studentId]);
             return { statusCode: 200, body: JSON.stringify(myCourses.rows) };
 
