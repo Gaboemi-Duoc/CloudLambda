@@ -94,6 +94,15 @@ async function handleAction(action, data) {
                 'UPDATE courses SET price = $1 WHERE id = $2 RETURNING *',
                 [data.price, data.courseId]
             );
+            await publishEvent(
+                    'COURSE_PRICE_UPDATED', 
+                    `El precio del curso "${updatedPrice.rows[0].name}" (ID: ${data.courseId}) ha cambiado a $${data.price} CLP.`, 
+                    { 
+                        courseId: data.courseId, 
+                        courseName: updatedPrice.rows[0].name,
+                        newPrice: data.price 
+                    }
+                );
             return { statusCode: 200, body: JSON.stringify(updatedPrice.rows[0]) };
 
         default:
